@@ -1,5 +1,5 @@
 from playwright.sync_api import sync_playwright
-from config import LINKEDIN_STATE_FILE, MAX_REQUESTS, PAUSE_BETWEEN_PROFILES, HEADER_ROW, STATUS_COLUMN
+from config import LINKEDIN_STATE_FILE, MAX_REQUESTS, PAUSE_BETWEEN_PROFILES, STATUS_COLUMN
 from sheet_utils import get_sheet, get_rows, get_value, update_status
 from linkedin_utils import pause, build_note, try_click_connect, try_add_note_and_send
 
@@ -24,8 +24,11 @@ def main():
         page = context.new_page()
         print("Page ready")
 
-        for idx, row in enumerate(rows, start=HEADER_ROW + 1):
-            first_name = str(get_value(row, "First Name", "FirstName")).strip()
+        for row in rows:
+            idx = row["_sheet_row"]
+            first_name = str(get_value(row, "First Name", "FirstName", "Last Name", "Name")).strip()
+            if not first_name:
+                first_name = "there"
             linkedin_url = str(
                 get_value(row, "LinkedIn", "Linkedin Url", "LinkedIn URL", "LinkedIn Url", "Profile URL")
             ).strip()
@@ -36,16 +39,17 @@ def main():
             print("LinkedIn URL:", linkedin_url)
             print("Current status:", status)
 
-            if not first_name and not linkedin_url:
-                print("Blank row, skipping silently")
-                continue
-
-            if not first_name or not linkedin_url:
-                print("Partial data, skipping")
+            if not linkedin_url:
+                print("No LinkedIn URL, skipping")
                 continue
 
             if status.strip().lower() == "sent":
                 print("Already sent, skipping")
+                continue
+
+            if status.strip().lower() == "pending":
+                print("Pending — request already sent, marking as Sent")
+                update_status(sheet, idx, "Sent")
                 continue
 
             note_text = build_note(first_name)

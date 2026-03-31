@@ -1,5 +1,5 @@
-SHEET_URL = "https://docs.google.com/spreadsheets/d/1IRA6ocBnTMdF4Mh4UEOA0L0KiwbuAW3SkVAm8lKX7SQ/edit?gid=292152976#gid=292152976"
-WORKSHEET_NAME = "OpenAI"
+SHEET_URL = "https://docs.google.com/spreadsheets/d/1IRA6ocBnTMdF4Mh4UEOA0L0KiwbuAW3SkVAm8lKX7SQ/edit?gid=1685757883#gid=1685757883"
+WORKSHEET_NAME = "Mistral AI"
 
 GOOGLE_CREDENTIALS_FILE = "credentials.json"
 GOOGLE_TOKEN_FILE = "token.json"
@@ -7,7 +7,7 @@ GOOGLE_TOKEN_FILE = "token.json"
 LINKEDIN_STATE_FILE = "linkedin_state.json"
 
 BASE_NOTE = (
-    "we run AI training operations in India and have been using GPT extensively across professional workflows here. Found some genuinely interesting patterns in how it performs on Indian tasks. Would love to connect."
+    "been following Mistral's growth closely. We run AI training operations in India and have been testing Mistral on Indian professional workflows with some interesting findings. Would love to connect and have a conversation!"
 )
 
 MAX_NOTE_LENGTH = 300

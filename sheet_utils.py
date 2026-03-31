@@ -1,11 +1,9 @@
 import os.path
 import re
-import socket
 import gspread
 from google.oauth2.credentials import Credentials
-from google.auth.transport.requests import Request, AuthorizedSession
+from google.auth.transport.requests import Request
 from google_auth_oauthlib.flow import InstalledAppFlow
-from requests.adapters import HTTPAdapter
 
 from config import (
     GOOGLE_CREDENTIALS_FILE,
@@ -19,12 +17,6 @@ from config import (
 SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
 
 _status_col_cache = None
-
-
-class TimeoutAdapter(HTTPAdapter):
-    def send(self, *args, **kwargs):
-        kwargs.setdefault("timeout", 30)
-        return super().send(*args, **kwargs)
 
 
 def get_google_creds():
@@ -50,17 +42,12 @@ def get_google_creds():
 
 
 def get_sheet():
-    socket.setdefaulttimeout(30)
     print("Authenticating with Google...", flush=True)
     creds = get_google_creds()
 
     print("Connecting to Google Sheets...", flush=True)
-    session = AuthorizedSession(creds)
-    session.mount("https://", TimeoutAdapter())
-    session.mount("http://", TimeoutAdapter())
-
     client = gspread.Client(auth=creds)
-    client.http_client.session = session
+    client.http_client.set_timeout(30)
 
     sheet_id = re.search(r"/spreadsheets/d/([a-zA-Z0-9-_]+)", SHEET_URL).group(1)
     print("Opening spreadsheet...", flush=True)
@@ -103,10 +90,11 @@ def get_rows(sheet):
 
     headers = _normalize_headers(values[HEADER_ROW - 1])
     rows = []
-    for row in values[HEADER_ROW:]:
+    for offset, row in enumerate(values[HEADER_ROW:], start=HEADER_ROW + 1):
         padded = row + [""] * (len(headers) - len(row))
         record = dict(zip(headers, padded))
         if any(str(v).strip() for v in record.values()):
+            record["_sheet_row"] = offset
             rows.append(record)
     return rows
 
